@@ -156,6 +156,18 @@ footer a{color:var(--gold)}
   border-radius:6px;padding:14px 16px;margin:16px 0;color:var(--ink);font-size:.96rem}
 .modal .row{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:12px}
 .check{display:flex;gap:8px;align-items:center;justify-content:center;color:var(--muted);font-size:.86rem;margin-top:8px}
+.specimen img{display:block;margin:0 auto;transition:height .45s cubic-bezier(.2,1.4,.4,1)}
+.emo .ic img{height:46px;display:block;margin:0 auto}
+.jar .mini img{display:block}
+.flowers{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px;margin-top:6px}
+.flower-card{background:linear-gradient(180deg,rgba(43,29,17,.65),rgba(18,12,8,.85));border:1px solid rgba(201,164,92,.28);
+  border-radius:6px;padding:14px 12px 12px;text-align:center;color:var(--ink);transition:.25s}
+.flower-card:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 16px 30px rgba(0,0,0,.5),0 0 20px var(--f-glow,rgba(201,164,92,.3))}
+.flower-card .arch{border:1px solid rgba(201,164,92,.45);border-radius:999px 999px 8px 8px;overflow:hidden;background:#f4efe6;
+  box-shadow:inset 0 0 0 3px rgba(201,164,92,.25)}
+.flower-card .arch img{width:100%;display:block;aspect-ratio:2/3;object-fit:cover}
+.flower-card .f-name{letter-spacing:.2em;color:var(--gold-bright);margin-top:12px;font-size:1.02rem}
+.flower-card .f-emo{color:var(--muted);font-size:.82rem;letter-spacing:.14em}
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#241811;border:1px solid var(--gold);
   color:var(--gold-bright);padding:11px 26px;border-radius:999px;letter-spacing:.12em;opacity:0;pointer-events:none;transition:.35s;z-index:60;font-size:.92rem;box-shadow:0 14px 34px rgba(0,0,0,.6)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -213,6 +225,14 @@ footer a{color:var(--gold)}
       </div>
     </div>
   </div>
+</section>
+
+
+<section class="frame" aria-label="感情の花">
+  <h2>感情の花</h2>
+  <div class="en">Flowers of Emotion</div>
+  <p style="text-align:center;color:var(--muted);font-size:.92rem;margin-bottom:18px">標本室に登録された、硝子細工の花たち。花を選ぶと、その感情で標本を作れます。</p>
+  <div class="flowers" id="flowerGallery"></div>
 </section>
 
 <section class="frame" aria-label="私の標本棚">
@@ -292,16 +312,16 @@ footer a{color:var(--gold)}
 <script>
 "use strict";
 const EMOTIONS=[
- {id:"joy",     name:"喜び",     icon:"🦋", specimen:"金色の蝶",       color:"#e8c15a"},
- {id:"sadness", name:"悲しみ",   icon:"🥀", specimen:"青い薔薇",       color:"#5a7fd6"},
- {id:"anger",   name:"怒り",     icon:"🔥", specimen:"真紅の炎",       color:"#d63a2e"},
+ {id:"joy",     name:"喜び",     icon:"🦋", specimen:"金色の蝶",       color:"#e8c15a", flower:"flowers/joy.png",      flowerName:"黄金の花"},
+ {id:"sadness", name:"悲しみ",   icon:"🥀", specimen:"青い薔薇",       color:"#5a7fd6", flower:"flowers/sadness.png",  flowerName:"蒼玉の花"},
+ {id:"anger",   name:"怒り",     icon:"🔥", specimen:"真紅の炎",       color:"#d63a2e", flower:"flowers/anger.png",    flowerName:"真紅の花"},
  {id:"lonely",  name:"孤独",     icon:"🌙", specimen:"欠けた月",       color:"#b9c4e8"},
- {id:"love",    name:"愛情",     icon:"🌹", specimen:"淡紅色の花",     color:"#e88aa0"},
+ {id:"love",    name:"愛情",     icon:"🌹", specimen:"淡紅色の花",     color:"#e88aa0", flower:"flowers/love.png",     flowerName:"淡紅の花"},
  {id:"anxiety", name:"不安",     icon:"🌫️", specimen:"紫色の霧",       color:"#9a6fd6"},
  {id:"happy",   name:"幸福",     icon:"✨", specimen:"金色の星屑",     color:"#f0d47a"},
- {id:"jealousy",name:"嫉妬",     icon:"🐍", specimen:"翡翠色の蛇",     color:"#3fae7a"},
+ {id:"jealousy",name:"嫉妬",     icon:"🐍", specimen:"翡翠色の蛇",     color:"#3fae7a", flower:"flowers/jealousy.png", flowerName:"翡翠の花"},
  {id:"despair", name:"絶望",     icon:"🖤", specimen:"黒い結晶",       color:"#55506e"},
- {id:"relief",  name:"安心",     icon:"🪶", specimen:"白い羽根",       color:"#e8e4da"},
+ {id:"relief",  name:"安心",     icon:"🪶", specimen:"白い羽根",       color:"#e8e4da", flower:"flowers/relief.png",   flowerName:"月白の花"},
  {id:"nostalgia",name:"懐かしさ",icon:"🍂", specimen:"琥珀色の落ち葉", color:"#d68a3a"},
  {id:"void",    name:"虚無",     icon:"🫙", specimen:"空っぽの硝子瓶", color:"#8a93a0"},
 ];
@@ -325,7 +345,7 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function renderEmotionGrid(){
   $("emotionGrid").innerHTML=EMOTIONS.map(e=>
     `<button type="button" class="emo${e.id===selected?" sel":""}" data-id="${e.id}" aria-pressed="${e.id===selected}">
-       <span class="ic">${e.icon}</span><span class="nm">${e.name}</span><span class="sp">${e.specimen}</span>
+       <span class="ic">${e.flower?`<img src="${e.flower}" alt="${e.flowerName}">`:e.icon}</span><span class="nm">${e.name}</span><span class="sp">${e.specimen}</span>
      </button>`).join("");
   document.querySelectorAll(".emo").forEach(b=>b.addEventListener("click",()=>{selected=b.dataset.id;renderEmotionGrid();renderPreview();}));
 }
@@ -333,9 +353,13 @@ function renderPreview(){
   const e=emoById(selected), s=Number($("strength").value);
   $("strengthVal").textContent=s;
   const icon=$("specimenIcon");
-  icon.textContent=e.icon;
-  const scale=0.55+(s/100)*0.95;
-  icon.style.fontSize=Math.round(76*scale)+"px";
+  if(e.flower){
+    icon.innerHTML=`<img src="${e.flower}" alt="${e.flowerName}" style="height:${Math.round(108+s*1.02)}px">`;
+  }else{
+    icon.textContent=e.icon;
+    const scale=0.55+(s/100)*0.95;
+    icon.style.fontSize=Math.round(76*scale)+"px";
+  }
   icon.style.filter=`drop-shadow(0 0 ${6+s*0.35}px ${e.color})`;
   const glow=$("glow");
   glow.style.setProperty("--glow",e.color);
@@ -348,7 +372,7 @@ function renderPreview(){
     const sz=2+Math.random()*3.5, left=14+Math.random()*72, dur=3.4+Math.random()*3.6, delay=-Math.random()*6;
     return `<i style="width:${sz}px;height:${sz}px;left:${left}%;animation-duration:${dur}s;animation-delay:${delay}s"></i>`;
   }).join("");
-  $("plateSpec").textContent=e.specimen;
+  $("plateSpec").textContent=e.flower?e.specimen+" ・ "+e.flowerName:e.specimen;
   $("plateEmo").textContent=e.name+" ・ "+s+"%";
 }
 $("strength").addEventListener("input",renderPreview);
@@ -390,7 +414,7 @@ function renderShelf(){
     const e=emoById(r.emotion);
     const fs=Math.round(30+(r.strength/100)*26);
     return `<button type="button" class="jar" data-id="${r.id}" style="--jar-glow:${e.color}55">
-      <span class="mini"><span class="ic" style="font-size:${fs}px;filter:drop-shadow(0 0 ${4+r.strength*0.14}px ${e.color})">${e.icon}</span></span>
+      <span class="mini"><span class="ic" style="font-size:${fs}px;filter:drop-shadow(0 0 ${4+r.strength*0.14}px ${e.color})">${e.flower?`<img src="${e.flower}" alt="${e.flowerName}" style="height:${Math.round(54+r.strength*0.42)}px">`:e.icon}</span></span>
       <span class="j-spec">${e.specimen}</span><br>
       <span class="j-emo">${e.name} ・ ${r.strength}%</span><br>
       <span class="j-date">${r.date.replaceAll("-",".")}</span>
@@ -446,11 +470,12 @@ function openModal(id){
   currentId=id;
   const e=emoById(r.emotion);
   $("mDate").textContent=fmtDate(r.date);
-  const icon=$("mIcon"); icon.textContent=e.icon;
-  icon.style.fontSize=Math.round(76*(0.55+(r.strength/100)*0.95))+"px";
+  const icon=$("mIcon");
+  if(e.flower){icon.innerHTML=`<img src="${e.flower}" alt="${e.flowerName}" style="height:${Math.round(96+r.strength*0.92)}px">`;}
+  else{icon.textContent=e.icon;icon.style.fontSize=Math.round(76*(0.55+(r.strength/100)*0.95))+"px";}
   icon.style.filter=`drop-shadow(0 0 ${6+r.strength*0.35}px ${e.color})`;
   const g=$("mGlow"); g.style.setProperty("--glow",e.color); g.style.opacity=(0.14+(r.strength/100)*0.62).toFixed(2);
-  $("mSpec").textContent=e.specimen;
+  $("mSpec").textContent=e.flower?e.specimen+" ・ "+e.flowerName:e.specimen;
   $("mEmo").textContent=e.name+" ・ 強さ "+r.strength+"%";
   $("mReason").textContent=r.reason||"（理由は書かれていない。言葉にならなかった日も、立派な標本。）";
   $("modalBg").classList.add("open");
@@ -467,7 +492,7 @@ $("mDelete").addEventListener("click",()=>{
 });
 
 /* ---------- 標本画像（Canvas） ---------- */
-function drawSpecimenImage(r,includeReason){
+async function drawSpecimenImage(r,includeReason){
   const e=emoById(r.emotion);
   const c=document.createElement("canvas"); c.width=1080; c.height=1350;
   const x=c.getContext("2d");
@@ -493,10 +518,16 @@ function drawSpecimenImage(r,includeReason){
   x.beginPath(); x.roundRect(bx-bw/2,by,bw,bh,58); x.fill(); x.stroke();
   x.strokeStyle="rgba(255,255,255,.4)"; x.lineWidth=16; x.lineCap="round";
   x.beginPath(); x.moveTo(bx-bw/2+52,by+90); x.lineTo(bx-bw/2+52,by+bh-110); x.stroke();
-  const fs=Math.round(190*(0.55+(r.strength/100)*0.95));
-  x.font=fs+"px serif";
   x.shadowColor=e.color; x.shadowBlur=18+r.strength*0.8;
-  x.fillText(e.icon,bx,by+bh/2+fs*0.36);
+  if(e.flower){
+    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=e.flower;});
+    const ih=250+r.strength*2.3, iw=ih*img.width/img.height;
+    x.drawImage(img,bx-iw/2,by+bh/2-ih/2,iw,ih);
+  }else{
+    const fs=Math.round(190*(0.55+(r.strength/100)*0.95));
+    x.font=fs+"px serif";
+    x.fillText(e.icon,bx,by+bh/2+fs*0.36);
+  }
   x.shadowBlur=0;
   x.fillStyle="#ecd29a"; x.font="600 72px 'Shippori Mincho',serif";
   x.fillText(e.specimen,bx,by+bh+118);
@@ -519,7 +550,7 @@ function drawSpecimenImage(r,includeReason){
 function canvasBlob(c){return new Promise(res=>c.toBlob(res,"image/png"));}
 $("mSaveImg").addEventListener("click",async()=>{
   const r=records.find(x=>x.id===currentId); if(!r)return;
-  const blob=await canvasBlob(drawSpecimenImage(r,$("includeReason").checked));
+  const blob=await canvasBlob(await drawSpecimenImage(r,$("includeReason").checked));
   const a=document.createElement("a");
   a.href=URL.createObjectURL(blob);
   a.download="感情の標本_"+emoById(r.emotion).specimen+"_"+r.date+".png";
@@ -530,7 +561,7 @@ $("mShare").addEventListener("click",async()=>{
   const r=records.find(x=>x.id===currentId); if(!r)return;
   const e=emoById(r.emotion);
   const text="今日の感情を標本にしたよ。"+e.icon+" "+e.specimen+"（"+e.name+"・"+r.strength+"%）\n#感情の標本室";
-  const blob=await canvasBlob(drawSpecimenImage(r,$("includeReason").checked));
+  const blob=await canvasBlob(await drawSpecimenImage(r,$("includeReason").checked));
   const file=new File([blob],"specimen.png",{type:"image/png"});
   if(navigator.canShare&&navigator.canShare({files:[file]})){
     try{await navigator.share({files:[file],text,title:"感情の標本室"});return;}catch(err){if(err.name==="AbortError")return;}
@@ -609,8 +640,23 @@ $("bgmVol").addEventListener("input",()=>{
   if(bgmGain)bgmGain.gain.value=Number($("bgmVol").value)/100*0.16;
 });
 
+/* ---------- 感情の花ギャラリー ---------- */
+function renderFlowers(){
+  $("flowerGallery").innerHTML=EMOTIONS.filter(e=>e.flower).map(e=>
+    `<button type="button" class="flower-card" data-id="${e.id}" style="--f-glow:${e.color}66" aria-label="${e.flowerName}（${e.name}）で標本を作る">
+       <span class="arch"><img src="${e.flower.replace(".png","-plate.jpg")}" alt="${e.flowerName}" loading="lazy"></span>
+       <span class="f-name">${e.flowerName}</span><br>
+       <span class="f-emo">${e.icon} ${e.name} ・ ${e.specimen}</span>
+     </button>`).join("");
+  document.querySelectorAll(".flower-card").forEach(c=>c.addEventListener("click",()=>{
+    selected=c.dataset.id; renderEmotionGrid(); renderPreview();
+    document.querySelector('[aria-label="今日の感情を標本化する"]').scrollIntoView({behavior:"smooth",block:"start"});
+    toast(emoById(selected).flowerName+"を選んだよ");
+  }));
+}
+
 /* ---------- 初期表示 ---------- */
-renderEmotionGrid(); renderPreview(); renderShelf(); renderCalendar();
+renderEmotionGrid(); renderPreview(); renderFlowers(); renderShelf(); renderCalendar();
 </script>
 </body>
 </html>

@@ -120,7 +120,21 @@ function typeLine(entry){
   const line=entry[0];
   fullLine=line;typing=true;const el=$("line");el.textContent="";clearInterval(timer);let i=0;
   if(voiceOn){ensureAudio();voiceEnd=entry[2];voiceAudio.currentTime=entry[1];voiceAudio.play().catch(()=>{});}
-  timer=setInterval(()=>{i++;el.textContent=line.slice(0,i);if(i>=line.length){clearInterval(timer);typing=false;}},42);
+  const voiceDur=Math.max(0.6,entry[2]-entry[1]);
+  const startedAt=performance.now();
+  timer=setInterval(()=>{
+    let progress;
+    if(voiceOn&&!voiceAudio.paused){
+      progress=(voiceAudio.currentTime-entry[1])/voiceDur;
+    }else if(voiceOn){
+      progress=(performance.now()-startedAt)/(voiceDur*1000);
+    }else{
+      progress=(performance.now()-startedAt)/(42*line.length);
+    }
+    i=Math.min(line.length,Math.max(i,Math.floor(progress*line.length)));
+    el.textContent=line.slice(0,i);
+    if(i>=line.length){clearInterval(timer);typing=false;}
+  },40);
 }
 function nextLine(){
   if(typing){clearInterval(timer);$("line").textContent=fullLine;typing=false;return;}

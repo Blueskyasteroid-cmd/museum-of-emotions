@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>怪盗オランジェットと話す｜感情の標本室</title>
+<meta name="description" content="感情の宝石花の持ち主、怪盗オランジェットとゲームみたいに話せるページ。">
+<link rel="canonical" href="https://blueskyasteroid-cmd.github.io/museum-of-emotions/orangette.html">
+<style>
+@font-face{font-family:"Akabara Cinderella";src:url("fonts/akabara-cinderella.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Akabara Cinderella",serif;color:#ece2cf;line-height:1.8;min-height:100vh;overflow-x:hidden;
+  background:linear-gradient(180deg,rgba(8,5,4,.72),rgba(8,5,4,.55) 45%,rgba(5,3,3,.85)),
+             url("assets/stained-glass.jpg") center top/auto 100vh repeat-x fixed,#0d0a08}
+.sparkles{position:fixed;inset:0;pointer-events:none;opacity:.65;
+  background-image:radial-gradient(rgba(236,210,154,.85) 1px,transparent 1.6px);background-size:110px 110px;background-position:30px 50px}
+.stage{position:relative;max-width:980px;margin:0 auto;padding:28px 16px 36px;text-align:center}
+.eyebrow{letter-spacing:.42em;font-size:.8rem;color:#c9a45c;text-transform:uppercase}
+h1{font-size:clamp(1.9rem,6vw,3rem);letter-spacing:.16em;margin:.2em 0 .1em;
+  background:linear-gradient(180deg,#fff3d0,#ecd29a 40%,#c9a45c 65%,#8a6f3a);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 10px rgba(0,0,0,.65))}
+.role{color:#b8a888;letter-spacing:.2em;font-size:.9rem}
+.char-wrap{position:relative;margin-top:8px;cursor:pointer}
+.char{height:min(58vh,520px);max-width:92vw;object-fit:contain;
+  filter:drop-shadow(0 24px 44px rgba(0,0,0,.7)) drop-shadow(0 0 34px rgba(214,58,46,.25));
+  animation:charIn .7s cubic-bezier(.2,1.2,.4,1),charBob 4.6s ease-in-out .7s infinite}
+@keyframes charIn{from{transform:translateX(60px) translateY(30px);opacity:0}to{transform:none;opacity:1}}
+@keyframes charBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.box{position:relative;width:min(860px,96vw);margin:-8px auto 0;text-align:left;cursor:pointer;
+  background:linear-gradient(180deg,rgba(36,24,17,.95),rgba(18,12,8,.97));border:1px solid rgba(201,164,92,.65);border-radius:10px;
+  padding:28px 28px 18px;box-shadow:0 24px 60px rgba(0,0,0,.65),inset 0 0 0 4px rgba(13,10,8,.55),inset 0 0 0 5px rgba(201,164,92,.22)}
+.name{position:absolute;top:-16px;left:22px;background:linear-gradient(180deg,#4a3319,#2e1f0e);color:#ecd29a;
+  border:1px solid #c9a45c;border-radius:999px;padding:3px 20px;letter-spacing:.22em;font-size:.9rem}
+.line{min-height:62px;font-size:1.14rem;line-height:1.9}
+.next{text-align:right;color:#c9a45c;font-size:.82rem;letter-spacing:.18em;animation:blink 1.4s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:.35}50%{opacity:1}}
+.btns{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:22px}
+button{font-family:inherit;cursor:pointer}
+.btn{background:linear-gradient(180deg,#3d2a15,#211508);color:#ecd29a;border:1px solid rgba(201,164,92,.65);
+  padding:8px 18px;border-radius:999px;letter-spacing:.14em;font-size:.9rem;transition:.22s;
+  box-shadow:inset 0 1px 0 rgba(255,232,180,.28),0 8px 18px rgba(0,0,0,.45)}
+.btn:hover{border-color:#ecd29a;box-shadow:0 0 20px rgba(201,164,92,.45)}
+.back{display:inline-block;margin-top:26px;color:#b8a888;letter-spacing:.18em;text-decoration:none;
+  border:1px solid rgba(201,164,92,.45);border-radius:999px;padding:8px 22px;background:rgba(20,13,8,.7)}
+.back:hover{color:#ecd29a;border-color:#c9a45c}
+</style>
+</head>
+<body>
+<div class="sparkles"></div>
+<main class="stage">
+  <div class="eyebrow">The Museum of Emotions</div>
+  <h1>怪盗オランジェット</h1>
+  <div class="role">感情の宝石花の持ち主</div>
+  <div class="char-wrap" id="charWrap" title="クリックで次のセリフへ">
+    <img class="char" src="assets/orangette.png" alt="怪盗オランジェット">
+  </div>
+  <div class="box" id="box" role="button" aria-label="次のセリフへ">
+    <div class="name">怪盗オランジェット</div>
+    <div class="line" id="line" aria-live="polite"></div>
+    <div class="next">▼ クリックで次へ</div>
+  </div>
+  <div class="btns" id="btns">
+    <button type="button" class="btn" data-talk="greet">挨拶</button>
+    <button type="button" class="btn" data-talk="proud">得意げ</button>
+    <button type="button" class="btn" data-talk="gem">宝石花</button>
+    <button type="button" class="btn" data-talk="tease">からかう</button>
+    <button type="button" class="btn" data-talk="cheer">励ます</button>
+    <button type="button" class="btn" data-talk="fail">失敗</button>
+    <button type="button" class="btn" data-talk="bye">お別れ</button>
+    <button type="button" class="btn" data-talk="決め台詞">決め台詞</button>
+  </div>
+  <a class="back" href="./">← 感情の標本室へ戻る</a>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const ORANGETTE_LINES={
+ greet:["やあ、待たせたかな？　主役というものは、少し遅れて登場するものさ。",
+        "おや、ボクに会いに来たのかい？　キミもなかなか物好きだね。",
+        "ご機嫌いかが？　今宵も素敵なものを探しに行こうじゃないか。"],
+ proud:["お見事だろう？　もう少し驚いてくれても構わないんだけどね。",
+        "困ったな。今日もボクの才能が冴え渡っている。",
+        "ふふっ、天才というのも案外忙しいものさ。"],
+ gem:["これはいい。ボクのコレクションに相応しい逸品だ。",
+      "美しいものを見過ごすなんて、怪盗の名が廃るだろう？",
+      "おや、随分と魅力的じゃないか。ひとつ頂戴するとしよう。",
+      "価値を決めるのは世間じゃない。ボクの美意識さ。"],
+ fail:["……なるほど。そういう仕掛けだったか。実に面白い。",
+       "今のは忘れてくれたまえ。怪盗にも体面というものがある。",
+       "おっと、少々格好がつかなかったね。"],
+ tease:["そんなに見つめられると、流石のボクも照れてしまうよ。",
+        "キミは本当に素直だね。おかげで退屈しないよ。",
+        "おやおや、随分と可愛らしい反応をするじゃないか。",
+        "ボクを出し抜くつもりかい？　それは楽しみだ。"],
+ cheer:["何も手に入らない日だってあるさ。そういう日は、手ぶらで帰ればいい。",
+        "涙を恥じる必要なんてないよ。磨かれていない宝石だと思えばいい。",
+        "キミの価値を見抜けない連中は、どうやら目利きが下手らしい。",
+        "その憂鬱、ボクが盗んでしまおうか？　代金はいらないよ。",
+        "完璧じゃないからこそ、蒐集する価値がある。ボクはそう思うけどね。"],
+ bye:["さて、名残惜しいけれど、そろそろお暇しようかな。",
+      "また会おう。次はもっと愉快な夜にしようじゃないか。",
+      "良い夢を。夢の中まで盗みに入るほど、ボクも野暮じゃないからね。"],
+ "決め台詞":["甘美なるもの、麗しきもの、心を奪われるもの。欲しいものには正直でいたいのさ。怪盗オランジェット、今宵も華麗に頂戴しよう。"],
+};
+let queue=[],timer=null,typing=false,fullLine="",lastLine="";
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function typeLine(line){
+  fullLine=line;typing=true;const el=$("line");el.textContent="";clearInterval(timer);let i=0;
+  timer=setInterval(()=>{i++;el.textContent=line.slice(0,i);if(i>=line.length){clearInterval(timer);typing=false;}},42);
+}
+function nextLine(){
+  if(typing){clearInterval(timer);$("line").textContent=fullLine;typing=false;return;}
+  if(!queue.length)queue=shuffle(Object.values(ORANGETTE_LINES).flat());
+  let line=queue.shift();
+  if(line===lastLine&&queue.length){queue.push(line);line=queue.shift();}
+  lastLine=line;typeLine(line);
+}
+function startCategory(cat){queue=shuffle(ORANGETTE_LINES[cat]||ORANGETTE_LINES.greet);typing=false;nextLine();}
+document.querySelectorAll("#btns [data-talk]").forEach(b=>b.addEventListener("click",()=>startCategory(b.dataset.talk)));
+$("box").addEventListener("click",nextLine);
+$("charWrap").addEventListener("click",nextLine);
+document.addEventListener("keydown",ev=>{
+  if(ev.key===" "||ev.key==="Enter"){ev.preventDefault();nextLine();}
+});
+startCategory("greet");
+</script>
+</body>
+</html>

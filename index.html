@@ -313,6 +313,13 @@ h1{font-size:clamp(2.5rem,8vw,4.3rem);
 input[type=text],input[type=date],textarea,select{background:rgba(10,7,5,.78)!important;border-color:rgba(201,164,92,.5)!important;
   box-shadow:inset 0 2px 10px rgba(0,0,0,.6)}
 footer{letter-spacing:.2em}
+
+/* ---------- ステンドグラスの背景 ---------- */
+body{background:
+  linear-gradient(180deg,rgba(8,5,4,.82),rgba(8,5,4,.68) 40%,rgba(5,3,3,.88)),
+  url("assets/stained-glass.jpg") center top/auto 100vh repeat-x fixed,
+  #0d0a08}
+@media(max-width:820px){body{background-attachment:scroll,scroll}}
 </style>
 </head>
 <body>
@@ -365,12 +372,6 @@ footer{letter-spacing:.2em}
 </section>
 
 
-<section class="frame" aria-label="感情の花">
-  <h2>感情の宝石花</h2>
-  <div class="en">Jewel Flowers of Emotion</div>
-  <p style="text-align:center;color:var(--muted);font-size:.92rem;margin-bottom:18px">怪盗オランジェットが持ち主である、宝石細工の花たち。花を選ぶと、その感情で標本を作れます。</p>
-  <div class="flowers" id="flowerGallery"></div>
-</section>
 
 
 <section class="frame" aria-label="怪盗オランジェットと魔法の小瓶">
@@ -382,18 +383,7 @@ footer{letter-spacing:.2em}
       <h3>怪盗オランジェット</h3>
       <div class="role">感情の宝石花の持ち主</div>
       <p>白い礼装にシルクハット、真紅の縦ロール。感情の宝石花6輪の持ち主である怪盗。生意気さと愉快さは残しつつ、余裕のある洒落者で茶目っ気のある怪盗。何事も楽しんでいるような話し方をする。</p>
-      <div style="margin-top:16px"><button type="button" class="btn primary" id="talkStartBtn" style="width:auto">オランジェットと話す</button></div>
-      <div class="speech" aria-live="polite"><span class="who">怪盗オランジェット</span><span id="orangetteLine">やあ、待たせたかな？　主役というものは、少し遅れて登場するものさ。</span></div>
-      <div class="talk-btns" id="talkBtns">
-        <button type="button" class="btn" data-talk="greet">挨拶</button>
-        <button type="button" class="btn" data-talk="proud">得意げ</button>
-        <button type="button" class="btn" data-talk="gem">宝石花</button>
-        <button type="button" class="btn" data-talk="tease">からかう</button>
-        <button type="button" class="btn" data-talk="cheer">励ます</button>
-        <button type="button" class="btn" data-talk="fail">失敗</button>
-        <button type="button" class="btn" data-talk="bye">お別れ</button>
-        <button type="button" class="btn" data-talk="決め台詞">決め台詞</button>
-      </div>
+      <div style="margin-top:18px"><a class="btn primary" href="orangette.html" style="display:inline-block;width:auto;text-decoration:none">オランジェットと話す</a></div>
     </div>
     <div class="owner-card">
       <img src="assets/magic-bottle.png" alt="魔法の小瓶" loading="lazy">
@@ -405,12 +395,6 @@ footer{letter-spacing:.2em}
 </section>
 
 
-<section class="frame" aria-label="感情のオブジェクト">
-  <h2>感情のオブジェクト</h2>
-  <div class="en">Objects of Emotion</div>
-  <p style="text-align:center;color:var(--muted);font-size:.92rem;margin-bottom:18px">宝石花と対になる、感情のオブジェたち。これで12の感情すべてに姿が揃いました。選ぶと、その感情で標本を作れます。</p>
-  <div class="flowers" id="objectGallery"></div>
-</section>
 
 
 <section class="frame" aria-label="感情エッセンス">
@@ -500,16 +484,6 @@ footer{letter-spacing:.2em}
       <button class="btn danger" id="mDelete" type="button">この標本を手放す</button>
       <button class="btn" id="mClose" type="button">棚に戻す</button>
     </div>
-  </div>
-</div>
-<div class="game-stage" id="gameStage" role="dialog" aria-modal="true" aria-label="怪盗オランジェットと話す">
-  <div class="sparkles"></div>
-  <button type="button" class="btn game-close" id="gameClose">閉じる</button>
-  <img class="game-char" id="gameChar" src="assets/orangette.png" alt="怪盗オランジェット">
-  <div class="game-box">
-    <div class="game-name">怪盗オランジェット</div>
-    <div class="game-line" id="gameLine"></div>
-    <div class="game-next" id="gameNext">▼ クリックで次へ</div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -840,35 +814,6 @@ $("importFile").addEventListener("change",async ev=>{
   }catch(e){toast("読み込めなかったよ。書き出した記録ファイルを選んでね");}
 });
 
-/* ---------- 感情の花ギャラリー ---------- */
-function renderFlowers(){
-  $("flowerGallery").innerHTML=EMOTIONS.filter(e=>e.flower).map(e=>
-    `<button type="button" class="flower-card" data-id="${e.id}" style="--f-glow:${e.color}66" aria-label="${e.flowerName}（${e.name}）で標本を作る">
-       <span class="arch"><img src="${e.flower.replace(".png","-plate.jpg")}" alt="${e.flowerName}" loading="lazy"></span>
-       <span class="f-name">${e.flowerName}</span><br>
-       <span class="f-emo">${e.icon} ${e.name} ・ ${e.specimen}</span>
-     </button>`).join("");
-  document.querySelectorAll(".flower-card").forEach(c=>c.addEventListener("click",()=>{
-    selected=c.dataset.id; renderEmotionGrid(); renderPreview();
-    document.querySelector('[aria-label="今日の感情を標本化する"]').scrollIntoView({behavior:"smooth",block:"start"});
-    toast(emoById(selected).flowerName+"を選んだよ");
-  }));
-}
-
-function renderObjects(){
-  $("objectGallery").innerHTML=EMOTIONS.filter(e=>e.object).map(e=>
-    `<button type="button" class="flower-card object-card" data-id="${e.id}" style="--f-glow:${e.color}66" aria-label="${e.objectName}（${e.name}）で標本を作る">
-       <span class="plate-dark"><img src="${e.object}" alt="${e.objectName}" loading="lazy"></span>
-       <span class="f-name">${e.objectName}</span><br>
-       <span class="f-emo">${e.icon} ${e.name} ・ ${e.specimen}</span>
-     </button>`).join("");
-  document.querySelectorAll(".object-card").forEach(c=>c.addEventListener("click",()=>{
-    selected=c.dataset.id; renderEmotionGrid(); renderPreview();
-    document.querySelector('[aria-label="今日の感情を標本化する"]').scrollIntoView({behavior:"smooth",block:"start"});
-    toast(emoById(selected).objectName+"を選んだよ");
-  }));
-}
-
 /* ---------- 瓶のデザイン ---------- */
 const BOTTLE_KEY="museumOfEmotions.bottleDesign";
 let bottleDesign=localStorage.getItem(BOTTLE_KEY)==="ornate"?"ornate":"simple";
@@ -916,80 +861,8 @@ $("makeEssenceBtn").addEventListener("click",()=>{
   toast(e.name+"のエッセンスができたよ。"+s+"%の濃さだね");
 });
 
-/* ---------- 怪盗オランジェットのセリフ ---------- */
-const ORANGETTE_LINES={
- greet:["やあ、待たせたかな？　主役というものは、少し遅れて登場するものさ。",
-        "おや、ボクに会いに来たのかい？　キミもなかなか物好きだね。",
-        "ご機嫌いかが？　今宵も素敵なものを探しに行こうじゃないか。"],
- proud:["お見事だろう？　もう少し驚いてくれても構わないんだけどね。",
-        "困ったな。今日もボクの才能が冴え渡っている。",
-        "ふふっ、天才というのも案外忙しいものさ。"],
- gem:["これはいい。ボクのコレクションに相応しい逸品だ。",
-      "美しいものを見過ごすなんて、怪盗の名が廃るだろう？",
-      "おや、随分と魅力的じゃないか。ひとつ頂戴するとしよう。",
-      "価値を決めるのは世間じゃない。ボクの美意識さ。"],
- fail:["……なるほど。そういう仕掛けだったか。実に面白い。",
-       "今のは忘れてくれたまえ。怪盗にも体面というものがある。",
-       "おっと、少々格好がつかなかったね。"],
- tease:["そんなに見つめられると、流石のボクも照れてしまうよ。",
-        "キミは本当に素直だね。おかげで退屈しないよ。",
-        "おやおや、随分と可愛らしい反応をするじゃないか。",
-        "ボクを出し抜くつもりかい？　それは楽しみだ。"],
- cheer:["何も手に入らない日だってあるさ。そういう日は、手ぶらで帰ればいい。",
-        "涙を恥じる必要なんてないよ。磨かれていない宝石だと思えばいい。",
-        "キミの価値を見抜けない連中は、どうやら目利きが下手らしい。",
-        "その憂鬱、ボクが盗んでしまおうか？　代金はいらないよ。",
-        "完璧じゃないからこそ、蒐集する価値がある。ボクはそう思うけどね。"],
- bye:["さて、名残惜しいけれど、そろそろお暇しようかな。",
-      "また会おう。次はもっと愉快な夜にしようじゃないか。",
-      "良い夢を。夢の中まで盗みに入るほど、ボクも野暮じゃないからね。"],
- "決め台詞":["甘美なるもの、麗しきもの、心を奪われるもの。欲しいものには正直でいたいのさ。怪盗オランジェット、今宵も華麗に頂戴しよう。"],
-};
-let lastLine="";
-let gameQueue=[],gameTimer=null,gameTyping=false,gameFullLine="";
-function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function typeLine(line){
-  gameFullLine=line; gameTyping=true;
-  const el=$("gameLine"); el.textContent="";
-  $("orangetteLine").textContent=line;
-  clearInterval(gameTimer);
-  let i=0;
-  gameTimer=setInterval(()=>{
-    i++; el.textContent=line.slice(0,i);
-    if(i>=line.length){clearInterval(gameTimer);gameTyping=false;}
-  },42);
-}
-function nextGameLine(){
-  if(gameTyping){clearInterval(gameTimer);$("gameLine").textContent=gameFullLine;gameTyping=false;return;}
-  if(!gameQueue.length)gameQueue=shuffle(Object.values(ORANGETTE_LINES).flat());
-  let line=gameQueue.shift();
-  if(line===lastLine&&gameQueue.length){gameQueue.push(line);line=gameQueue.shift();}
-  lastLine=line; typeLine(line);
-}
-function openGame(category){
-  gameQueue=shuffle(ORANGETTE_LINES[category]||ORANGETTE_LINES.greet);
-  const stage=$("gameStage");
-  stage.classList.add("open");
-  const ch=$("gameChar");
-  ch.style.animation="none"; void ch.offsetWidth; ch.style.animation="";
-  gameTyping=false; nextGameLine();
-}
-function closeGame(){
-  clearInterval(gameTimer); gameTyping=false;
-  $("gameStage").classList.remove("open");
-}
-$("talkStartBtn").addEventListener("click",()=>openGame("greet"));
-document.querySelectorAll("#talkBtns [data-talk]").forEach(b=>b.addEventListener("click",()=>openGame(b.dataset.talk)));
-$("gameStage").addEventListener("click",ev=>{if(ev.target.id!=="gameClose")nextGameLine();});
-$("gameClose").addEventListener("click",ev=>{ev.stopPropagation();closeGame();});
-document.addEventListener("keydown",ev=>{
-  if(!$("gameStage").classList.contains("open"))return;
-  if(ev.key==="Escape")closeGame();
-  if(ev.key===" "||ev.key==="Enter"){ev.preventDefault();nextGameLine();}
-});
-
 /* ---------- 初期表示 ---------- */
-renderEmotionGrid(); renderPreview(); renderFlowers(); renderObjects(); renderEssences(); renderShelf(); renderCalendar(); applyBottleDesign();
+renderEmotionGrid(); renderPreview(); renderEssences(); renderShelf(); renderCalendar(); applyBottleDesign();
 </script>
 </body>
 </html>

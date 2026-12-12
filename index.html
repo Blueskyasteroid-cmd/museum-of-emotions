@@ -177,6 +177,45 @@ footer a{color:var(--gold)}
 .owner-card p{color:var(--muted);font-size:.93rem;max-width:400px;margin:10px auto 0;text-align:left}
 .jar .purified-badge{display:inline-block;margin-top:5px;border:1px solid rgba(236,210,154,.65);color:var(--gold-bright);
   border-radius:999px;padding:0 10px;font-size:.7rem;letter-spacing:.18em;background:rgba(236,210,154,.1)}
+.flower-card .plate-dark{border:1px solid rgba(201,164,92,.45);border-radius:999px 999px 8px 8px;overflow:hidden;
+  background:radial-gradient(circle at 50% 42%,rgba(201,164,92,.22),rgba(16,11,7,.95) 72%);aspect-ratio:1/1;
+  display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 3px rgba(201,164,92,.18)}
+.flower-card .plate-dark img{width:82%;height:82%;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}
+.essence-bottle-wrap{height:322px}
+.bottle-img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:322px;z-index:3;pointer-events:none;
+  filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
+.essence-liquid{position:absolute;bottom:17px;left:50%;transform:translateX(-50%);width:112px;height:120px;z-index:1;
+  border-radius:16px 16px 26px 26px;opacity:.52;transition:height .5s cubic-bezier(.2,1.2,.4,1),background .4s;
+  background:linear-gradient(180deg,var(--liquid,#e8c15a),transparent 130%)}
+.specimen.in-bottle{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);z-index:2;text-align:center}
+@keyframes floaty2{0%,100%{transform:translateX(-50%) translateY(4px)}50%{transform:translateX(-50%) translateY(-6px)}}
+.specimen.in-bottle{animation:floaty2 4.5s ease-in-out infinite}
+.mini-bottle{position:relative;display:block;width:74px;height:110px;margin:4px auto 8px}
+.mini-bottle .bottle-img{height:110px}
+.mini-bottle .essence-liquid{width:42px;bottom:6px;border-radius:8px 8px 12px 12px}
+.mini-bottle .mini-spec{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);z-index:2;line-height:1}
+.essence-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:18px;margin-top:20px}
+.essence-card{background:linear-gradient(180deg,rgba(43,29,17,.65),rgba(18,12,8,.85));border:1px solid rgba(201,164,92,.28);
+  border-radius:6px;padding:16px 10px 12px;text-align:center;position:relative}
+.essence-card .mini-bottle{width:96px;height:150px}
+.essence-card .mini-bottle .bottle-img{height:150px}
+.essence-card .mini-bottle .essence-liquid{width:56px;bottom:8px}
+.essence-card .mini-bottle .mini-spec{bottom:30px}
+.essence-card .e-name{letter-spacing:.16em;color:var(--gold-bright)}
+.essence-card .e-meta{color:var(--muted);font-size:.78rem;letter-spacing:.1em}
+.essence-del{position:absolute;top:8px;right:8px;background:none;border:1px solid rgba(201,164,92,.4);color:var(--muted);
+  border-radius:999px;width:26px;height:26px;line-height:1;font-size:.8rem}
+.essence-del:hover{color:#e8a49a;border-color:#7a4038}
+.bottle-designs{display:flex;gap:14px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.bottle-design{background:rgba(13,10,8,.55);border:1px solid rgba(201,164,92,.25);border-radius:6px;color:var(--muted);
+  padding:10px 18px 8px;letter-spacing:.16em;transition:.22s;font-size:.88rem}
+.bottle-design img{height:92px;display:block;margin:0 auto 4px}
+.bottle-design:hover{border-color:var(--gold)}
+.bottle-design.sel{border-color:var(--gold-bright);color:var(--gold-bright);box-shadow:0 0 16px rgba(201,164,92,.35)}
+body[data-bottle="ornate"] .essence-bottle-wrap .essence-liquid{width:148px;bottom:30px;border-radius:20px 20px 60px 60px}
+body[data-bottle="ornate"] .specimen.in-bottle{bottom:78px}
+body[data-bottle="ornate"] .mini-bottle .essence-liquid{width:54px;bottom:10px;border-radius:10px 10px 24px 24px}
+body[data-bottle="ornate"] .essence-card .mini-bottle .essence-liquid{width:72px;bottom:14px}
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#241811;border:1px solid var(--gold);
   color:var(--gold-bright);padding:11px 26px;border-radius:999px;letter-spacing:.12em;opacity:0;pointer-events:none;transition:.35s;z-index:60;font-size:.92rem;box-shadow:0 14px 34px rgba(0,0,0,.6)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -220,13 +259,12 @@ footer a{color:var(--gold)}
       <p class="hint" style="text-align:center;margin-top:10px">記録はこの端末の中だけに保存されます。ログインは要りません。</p>
     </div>
     <div class="stage" aria-live="polite">
-      <div class="bottle-wrap">
+      <div class="bottle-wrap essence-bottle-wrap">
         <div class="glow" id="glow"></div>
-        <div class="cork"></div>
-        <div class="bottle" id="bottle">
-          <div class="particles" id="particles"></div>
-          <div class="specimen" id="specimenIcon">🦋</div>
-        </div>
+        <div class="essence-liquid" id="essenceLiquid"></div>
+        <div class="specimen in-bottle" id="specimenIcon">🦋</div>
+        <img class="bottle-img" src="assets/essence-bottle.png" alt="感情エッセンスを作るための瓶">
+        <div class="particles" id="particles" style="z-index:4"></div>
       </div>
       <div class="plate">
         <div class="p-spec" id="plateSpec">金色の蝶</div>
@@ -262,6 +300,32 @@ footer a{color:var(--gold)}
       <p>淡紅の硝子に銀の蔦と深紅の宝石を纏った小瓶。標本棚の瓶を開いて「魔法の小瓶で浄化する」を選ぶと、感情と日記はそのままに、標本の光だけが澄んでいく。消すのではなく、浄めるための魔法。</p>
     </div>
   </div>
+</section>
+
+
+<section class="frame" aria-label="感情のオブジェクト">
+  <h2>感情のオブジェクト</h2>
+  <div class="en">Objects of Emotion</div>
+  <p style="text-align:center;color:var(--muted);font-size:.92rem;margin-bottom:18px">宝石花と対になる、感情のオブジェたち。これで12の感情すべてに姿が揃いました。選ぶと、その感情で標本を作れます。</p>
+  <div class="flowers" id="objectGallery"></div>
+</section>
+
+
+<section class="frame" aria-label="感情エッセンス">
+  <h2>感情エッセンス</h2>
+  <div class="en">Emotion Essence</div>
+  <p style="text-align:center;color:var(--muted);font-size:.92rem;max-width:620px;margin:0 auto">
+    この瓶は、感情エッセンスを作るための瓶。標本にした感情を蒸留して、色のついた雫として瓶に溜めていきます。<br>
+    上で感情と強さを選んでから、下のボタンを押してください。強さが、そのままエッセンスの濃さと量になります。</p>
+  <div class="bottle-designs" role="group" aria-label="瓶のデザインを選ぶ">
+    <button type="button" class="bottle-design" data-design="simple"><img src="assets/essence-bottle.png" alt="">シンプルな瓶</button>
+    <button type="button" class="bottle-design" data-design="ornate"><img src="assets/essence-bottle-ornate.png" alt="">豪華な瓶</button>
+  </div>
+  <div style="text-align:center;margin-top:18px">
+    <button class="btn primary" id="makeEssenceBtn" type="button" style="width:auto">感情エッセンスを作る</button>
+  </div>
+  <div class="essence-grid" id="essenceShelf"></div>
+  <div class="empty" id="essenceEmpty">まだエッセンスはありません。最初の雫を蒸留してみましょう。</div>
 </section>
 
 <section class="frame" aria-label="私の標本棚">
@@ -317,12 +381,11 @@ footer a{color:var(--gold)}
 <div class="modal-bg" id="modalBg" role="dialog" aria-modal="true">
   <div class="modal">
     <div class="m-date" id="mDate"></div>
-    <div class="bottle-wrap" style="margin:8px auto 0;height:262px">
+    <div class="bottle-wrap essence-bottle-wrap" style="margin:8px auto 0;height:272px">
       <div class="glow" id="mGlow"></div>
-      <div class="cork" style="bottom:200px"></div>
-      <div class="bottle" style="height:204px">
-        <div class="specimen" id="mIcon"></div>
-      </div>
+      <div class="essence-liquid" id="mLiquid" style="width:96px;bottom:15px"></div>
+      <div class="specimen in-bottle" id="mIcon" style="bottom:46px"></div>
+      <img class="bottle-img" src="assets/essence-bottle.png" alt="感情エッセンスの瓶" style="height:272px">
     </div>
     <h3 id="mSpec"></h3>
     <div class="m-emo" id="mEmo"></div>
@@ -345,25 +408,31 @@ const EMOTIONS=[
  {id:"joy",     name:"喜び",     icon:"🦋", specimen:"金色の蝶",       color:"#e8c15a", flower:"flowers/joy.png",      flowerName:"黄金の花"},
  {id:"sadness", name:"悲しみ",   icon:"🥀", specimen:"青い薔薇",       color:"#5a7fd6", flower:"flowers/sadness.png",  flowerName:"蒼玉の花"},
  {id:"anger",   name:"怒り",     icon:"🔥", specimen:"真紅の炎",       color:"#d63a2e", flower:"flowers/anger.png",    flowerName:"真紅の花"},
- {id:"lonely",  name:"孤独",     icon:"🌙", specimen:"欠けた月",       color:"#b9c4e8"},
+ {id:"lonely",  name:"孤独",     icon:"🌙", specimen:"欠けた月",       color:"#b9c4e8", object:"objects/lonely.png",    objectName:"銀の三日月"},
  {id:"love",    name:"愛情",     icon:"🌹", specimen:"淡紅色の花",     color:"#e88aa0", flower:"flowers/love.png",     flowerName:"淡紅の花"},
- {id:"anxiety", name:"不安",     icon:"🌫️", specimen:"紫色の霧",       color:"#9a6fd6"},
- {id:"happy",   name:"幸福",     icon:"✨", specimen:"金色の星屑",     color:"#f0d47a"},
+ {id:"anxiety", name:"不安",     icon:"🌫️", specimen:"紫色の霧",       color:"#9a6fd6", object:"objects/anxiety.png",   objectName:"水晶の甲虫"},
+ {id:"happy",   name:"幸福",     icon:"✨", specimen:"金色の星屑",     color:"#f0d47a", object:"objects/happy.png",     objectName:"黄金の星"},
  {id:"jealousy",name:"嫉妬",     icon:"🐍", specimen:"翡翠色の蛇",     color:"#3fae7a", flower:"flowers/jealousy.png", flowerName:"翡翠の花"},
- {id:"despair", name:"絶望",     icon:"🖤", specimen:"黒い結晶",       color:"#55506e"},
+ {id:"despair", name:"絶望",     icon:"🖤", specimen:"黒い結晶",       color:"#55506e", object:"objects/despair.png",   objectName:"黒いダイヤモンド"},
  {id:"relief",  name:"安心",     icon:"🪶", specimen:"白い羽根",       color:"#e8e4da", flower:"flowers/relief.png",   flowerName:"月白の花"},
- {id:"nostalgia",name:"懐かしさ",icon:"🍂", specimen:"琥珀色の落ち葉", color:"#d68a3a"},
- {id:"void",    name:"虚無",     icon:"🫙", specimen:"空っぽの硝子瓶", color:"#8a93a0"},
+ {id:"nostalgia",name:"懐かしさ",icon:"🍂", specimen:"琥珀色の落ち葉", color:"#d68a3a", object:"objects/nostalgia.png", objectName:"琥珀の楓葉"},
+ {id:"void",    name:"虚無",     icon:"🫙", specimen:"空っぽの硝子瓶", color:"#8a93a0", object:"objects/void.png",      objectName:"空っぽの硝子心"},
 ];
 const KEY="museumOfEmotions.v1";
 const $=id=>document.getElementById(id);
 const emoById=id=>EMOTIONS.find(e=>e.id===id)||EMOTIONS[0];
+const imgOf=e=>e.flower||e.object||null;
+const imgNameOf=e=>e.flowerName||e.objectName||"";
 let selected="joy";
 let records=[];
 try{records=JSON.parse(localStorage.getItem(KEY)||"[]");if(!Array.isArray(records))records=[];}catch(e){records=[];}
 let calCursor=new Date(); calCursor.setDate(1);
 let calSelected=null;
 let currentId=null;
+const ESSENCE_KEY="museumOfEmotions.essence.v1";
+let essences=[];
+try{essences=JSON.parse(localStorage.getItem(ESSENCE_KEY)||"[]");if(!Array.isArray(essences))essences=[];}catch(e){essences=[];}
+function persistEssences(){try{localStorage.setItem(ESSENCE_KEY,JSON.stringify(essences));}catch(e){toast("保存できませんでした");}}
 
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600);}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(records));}catch(e){toast("保存できませんでした。端末の空き容量を確認してね");}}
@@ -375,7 +444,7 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function renderEmotionGrid(){
   $("emotionGrid").innerHTML=EMOTIONS.map(e=>
     `<button type="button" class="emo${e.id===selected?" sel":""}" data-id="${e.id}" aria-pressed="${e.id===selected}">
-       <span class="ic">${e.flower?`<img src="${e.flower}" alt="${e.flowerName}">`:e.icon}</span><span class="nm">${e.name}</span><span class="sp">${e.specimen}</span>
+       <span class="ic">${imgOf(e)?`<img src="${imgOf(e)}" alt="${imgNameOf(e)}">`:e.icon}</span><span class="nm">${e.name}</span><span class="sp">${e.specimen}</span>
      </button>`).join("");
   document.querySelectorAll(".emo").forEach(b=>b.addEventListener("click",()=>{selected=b.dataset.id;renderEmotionGrid();renderPreview();}));
 }
@@ -383,8 +452,8 @@ function renderPreview(){
   const e=emoById(selected), s=Number($("strength").value);
   $("strengthVal").textContent=s;
   const icon=$("specimenIcon");
-  if(e.flower){
-    icon.innerHTML=`<img src="${e.flower}" alt="${e.flowerName}" style="height:${Math.round(108+s*1.02)}px">`;
+  if(imgOf(e)){
+    icon.innerHTML=`<img src="${imgOf(e)}" alt="${imgNameOf(e)}" style="height:${Math.round(84+s*0.72)}px;max-width:104px;object-fit:contain">`;
   }else{
     icon.textContent=e.icon;
     const scale=0.55+(s/100)*0.95;
@@ -402,7 +471,10 @@ function renderPreview(){
     const sz=2+Math.random()*3.5, left=14+Math.random()*72, dur=3.4+Math.random()*3.6, delay=-Math.random()*6;
     return `<i style="width:${sz}px;height:${sz}px;left:${left}%;animation-duration:${dur}s;animation-delay:${delay}s"></i>`;
   }).join("");
-  $("plateSpec").textContent=e.flower?e.specimen+" ・ "+e.flowerName:e.specimen;
+  const liq=$("essenceLiquid");
+  liq.style.setProperty("--liquid",e.color);
+  liq.style.height=Math.round(24+(s/100)*178)+"px";
+  $("plateSpec").textContent=imgOf(e)?e.specimen+" ・ "+imgNameOf(e):e.specimen;
   $("plateEmo").textContent=e.name+" ・ "+s+"%";
 }
 $("strength").addEventListener("input",renderPreview);
@@ -444,7 +516,7 @@ function renderShelf(){
     const e=emoById(r.emotion);
     const fs=Math.round(30+(r.strength/100)*26);
     return `<button type="button" class="jar" data-id="${r.id}" style="--jar-glow:${r.purified?"#ecd29a88":e.color+"55"}">
-      <span class="mini"><span class="ic" style="font-size:${fs}px;filter:drop-shadow(0 0 ${4+r.strength*0.14}px ${e.color})">${e.flower?`<img src="${e.flower}" alt="${e.flowerName}" style="height:${Math.round(54+r.strength*0.42)}px">`:e.icon}</span></span>
+      <span class="mini-bottle"><span class="essence-liquid" style="--liquid:${r.purified?"#ecd29a":e.color};height:${Math.round(10+(r.strength/100)*58)}px"></span><span class="mini-spec" style="font-size:${fs}px;filter:drop-shadow(0 0 ${4+r.strength*0.14}px ${e.color})">${imgOf(e)?`<img src="${imgOf(e)}" alt="${imgNameOf(e)}" style="height:${Math.round(38+r.strength*0.3)}px;max-width:48px;object-fit:contain;display:block">`:e.icon}</span><img class="bottle-img" src="assets/essence-bottle.png" alt=""></span>
       <span class="j-spec">${e.specimen}</span><br>
       <span class="j-emo">${e.name} ・ ${r.strength}%</span><br>
       <span class="j-date">${r.date.replaceAll("-",".")}</span>${r.purified?`<br><span class="purified-badge">✦ 浄化済み</span>`:""}
@@ -452,6 +524,7 @@ function renderShelf(){
   }).join("");
   if(records.length&&!list.length)$("shelf").innerHTML=`<div class="empty" style="grid-column:1/-1">この感情の標本は、まだ棚にありません。</div>`;
   document.querySelectorAll(".jar").forEach(j=>j.addEventListener("click",()=>openModal(j.dataset.id)));
+  if(typeof applyBottleDesign==="function")applyBottleDesign();
   /* 統計 */
   const now=new Date(), ym=todayStr(now).slice(0,7);
   const thisMonth=records.filter(r=>r.date.startsWith(ym)).length;
@@ -502,12 +575,15 @@ function openModal(id){
   const e=emoById(r.emotion);
   $("mDate").textContent=fmtDate(r.date);
   const icon=$("mIcon");
-  if(e.flower){icon.innerHTML=`<img src="${e.flower}" alt="${e.flowerName}" style="height:${Math.round(96+r.strength*0.92)}px">`;}
+  if(imgOf(e)){icon.innerHTML=`<img src="${imgOf(e)}" alt="${imgNameOf(e)}" style="height:${Math.round(74+r.strength*0.62)}px;max-width:96px;object-fit:contain">`;}
   else{icon.textContent=e.icon;icon.style.fontSize=Math.round(76*(0.55+(r.strength/100)*0.95))+"px";}
   icon.style.filter=`drop-shadow(0 0 ${6+r.strength*0.35}px ${e.color})`;
   const g=$("mGlow"); g.style.setProperty("--glow",r.purified?"#ecd29a":e.color); g.style.opacity=(0.14+(r.strength/100)*0.62).toFixed(2);
+  const mliq=$("mLiquid");
+  mliq.style.setProperty("--liquid",r.purified?"#ecd29a":e.color);
+  mliq.style.height=Math.round(20+(r.strength/100)*150)+"px";
   $("mPurify").textContent=r.purified?"浄化を取り消す":"魔法の小瓶で浄化する";
-  $("mSpec").textContent=e.flower?e.specimen+" ・ "+e.flowerName:e.specimen;
+  $("mSpec").textContent=imgOf(e)?e.specimen+" ・ "+imgNameOf(e):e.specimen;
   $("mEmo").textContent=e.name+" ・ 強さ "+r.strength+"%"+(r.purified?" ・ ✦浄化済み":"");
   $("mReason").textContent=r.reason||"（理由は書かれていない。言葉にならなかった日も、立派な標本。）";
   $("modalBg").classList.add("open");
@@ -548,26 +624,33 @@ async function drawSpecimenImage(r,includeReason){
   x.fillText("T H E   M U S E U M   O F   E M O T I O N S",540,138);
   x.fillStyle="#ecd29a"; x.font="600 64px 'Shippori Mincho',serif";
   x.fillText("感情の標本室",540,222);
-  /* 瓶 */
+  /* 瓶（感情エッセンスの瓶） */
   const bx=540,bw=340,bh=520,by=300;
-  x.fillStyle="#8a6238";
-  x.beginPath(); x.roundRect(bx-58,by-46,116,64,12); x.fill();
-  x.strokeStyle="rgba(225,232,238,.75)"; x.lineWidth=5;
-  x.fillStyle="rgba(255,255,255,.05)";
-  x.beginPath(); x.roundRect(bx-bw/2,by,bw,bh,58); x.fill(); x.stroke();
-  x.strokeStyle="rgba(255,255,255,.4)"; x.lineWidth=16; x.lineCap="round";
-  x.beginPath(); x.moveTo(bx-bw/2+52,by+90); x.lineTo(bx-bw/2+52,by+bh-110); x.stroke();
+  const bottleImg=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=bottleSrc();});
+  const bottleH=560,bottleW=bottleH*bottleImg.width/bottleImg.height;
+  /* エッセンスの液体 */
+  const liqH=40+(r.strength/100)*300;
+  x.save();
+  x.beginPath(); x.roundRect(bx-92,by+bh-36-liqH,184,liqH,26); x.clip();
+  const lg=x.createLinearGradient(0,by+bh-36-liqH,0,by+bh-36);
+  lg.addColorStop(0,(r.purified?"#ecd29a":e.color)+"cc"); lg.addColorStop(1,(r.purified?"#ecd29a":e.color)+"33");
+  x.fillStyle=lg; x.fillRect(bx-92,by+bh-36-liqH,184,liqH);
+  x.restore();
   x.shadowColor=e.color; x.shadowBlur=18+r.strength*0.8;
-  if(e.flower){
-    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=e.flower;});
-    const ih=250+r.strength*2.3, iw=ih*img.width/img.height;
-    x.drawImage(img,bx-iw/2,by+bh/2-ih/2,iw,ih);
+  if(imgOf(e)){
+    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=imgOf(e);});
+    let ih=250+r.strength*2.3, iw=ih*img.width/img.height;
+    if(iw>300){iw=300;ih=iw*img.height/img.width;}
+    x.drawImage(img,bx-iw/2,by+bh/2-ih/2+40,iw,ih);
   }else{
     const fs=Math.round(190*(0.55+(r.strength/100)*0.95));
     x.font=fs+"px serif";
     x.fillText(e.icon,bx,by+bh/2+fs*0.36);
   }
   x.shadowBlur=0;
+  x.globalAlpha=0.92;
+  x.drawImage(bottleImg,bx-bottleW/2,by-30,bottleW,bottleH);
+  x.globalAlpha=1;
   x.fillStyle="#ecd29a"; x.font="600 72px 'Shippori Mincho',serif";
   x.fillText(e.specimen,bx,by+bh+118);
   x.fillStyle="#b8a888"; x.font="42px 'Shippori Mincho',serif";
@@ -613,7 +696,7 @@ $("xShare").href="https://x.com/intent/post?text="+encodeURIComponent(
 
 /* ---------- 書き出し / 読み込み ---------- */
 $("exportBtn").addEventListener("click",()=>{
-  const blob=new Blob([JSON.stringify({app:"museum-of-emotions",version:1,exportedAt:new Date().toISOString(),records},null,2)],{type:"application/json"});
+  const blob=new Blob([JSON.stringify({app:"museum-of-emotions",version:2,exportedAt:new Date().toISOString(),records,essences},null,2)],{type:"application/json"});
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
   a.download="感情の標本室_記録_"+todayStr()+".json"; a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
@@ -634,7 +717,13 @@ $("importFile").addEventListener("change",async ev=>{
       reason:String(r.reason||""),date:r.date,createdAt:r.createdAt||new Date().toISOString(),
       purified:!!r.purified,purifiedAt:r.purifiedAt||null,
     }));
-    records=added.concat(records); persist(); renderShelf(); renderCalendar();
+    records=added.concat(records); persist();
+    if(Array.isArray(data.essences)){
+      const eids=new Set(essences.map(x=>x.id));
+      essences=data.essences.filter(x=>x&&EMOTIONS.some(e=>e.id===x.emotion)&&!eids.has(x.id)).concat(essences);
+      persistEssences(); renderEssences();
+    }
+    renderShelf(); renderCalendar();
     toast(added.length+"個の標本を棚に戻したよ");
   }catch(e){toast("読み込めなかったよ。書き出した記録ファイルを選んでね");}
 });
@@ -695,8 +784,69 @@ function renderFlowers(){
   }));
 }
 
+function renderObjects(){
+  $("objectGallery").innerHTML=EMOTIONS.filter(e=>e.object).map(e=>
+    `<button type="button" class="flower-card object-card" data-id="${e.id}" style="--f-glow:${e.color}66" aria-label="${e.objectName}（${e.name}）で標本を作る">
+       <span class="plate-dark"><img src="${e.object}" alt="${e.objectName}" loading="lazy"></span>
+       <span class="f-name">${e.objectName}</span><br>
+       <span class="f-emo">${e.icon} ${e.name} ・ ${e.specimen}</span>
+     </button>`).join("");
+  document.querySelectorAll(".object-card").forEach(c=>c.addEventListener("click",()=>{
+    selected=c.dataset.id; renderEmotionGrid(); renderPreview();
+    document.querySelector('[aria-label="今日の感情を標本化する"]').scrollIntoView({behavior:"smooth",block:"start"});
+    toast(emoById(selected).objectName+"を選んだよ");
+  }));
+}
+
+/* ---------- 瓶のデザイン ---------- */
+const BOTTLE_KEY="museumOfEmotions.bottleDesign";
+let bottleDesign=localStorage.getItem(BOTTLE_KEY)==="ornate"?"ornate":"simple";
+function bottleSrc(){return bottleDesign==="ornate"?"assets/essence-bottle-ornate.png":"assets/essence-bottle.png";}
+function applyBottleDesign(){
+  document.body.dataset.bottle=bottleDesign;
+  document.querySelectorAll(".bottle-img").forEach(img=>{img.src=bottleSrc();});
+  document.querySelectorAll(".bottle-design").forEach(b=>b.classList.toggle("sel",b.dataset.design===bottleDesign));
+}
+document.querySelectorAll(".bottle-design").forEach(b=>b.addEventListener("click",()=>{
+  bottleDesign=b.dataset.design;
+  try{localStorage.setItem(BOTTLE_KEY,bottleDesign);}catch(e){}
+  applyBottleDesign();
+  toast(bottleDesign==="ornate"?"豪華な瓶にしたよ":"シンプルな瓶にしたよ");
+}));
+
+/* ---------- 感情エッセンス ---------- */
+function renderEssences(){
+  const list=essences.slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  $("essenceEmpty").style.display=list.length?"none":"block";
+  $("essenceShelf").innerHTML=list.map(es=>{
+    const e=emoById(es.emotion);
+    return `<div class="essence-card">
+      <button type="button" class="essence-del" data-id="${es.id}" aria-label="このエッセンスを手放す">×</button>
+      <span class="mini-bottle"><span class="essence-liquid" style="--liquid:${e.color};height:${Math.round(14+(es.strength/100)*82)}px"></span>
+      <span class="mini-spec">${imgOf(e)?`<img src="${imgOf(e)}" alt="${imgNameOf(e)}" style="height:${Math.round(48+es.strength*0.36)}px;max-width:62px;object-fit:contain;display:block">`:e.icon}</span>
+      <img class="bottle-img" src="assets/essence-bottle.png" alt=""></span>
+      <div class="e-name">${e.name}のエッセンス</div>
+      <div class="e-meta">濃さ ${es.strength}% ・ ${es.date.replaceAll("-",".")}</div>
+    </div>`;
+  }).join("");
+  if(typeof applyBottleDesign==="function")applyBottleDesign();
+  document.querySelectorAll(".essence-del").forEach(b=>b.addEventListener("click",()=>{
+    const es=essences.find(x=>x.id===b.dataset.id); if(!es)return;
+    if(!confirm(emoById(es.emotion).name+"のエッセンスを手放しますか？"))return;
+    essences=essences.filter(x=>x.id!==es.id); persistEssences(); renderEssences();
+    toast("エッセンスを手放したよ");
+  }));
+}
+$("makeEssenceBtn").addEventListener("click",()=>{
+  const e=emoById(selected), s=Number($("strength").value);
+  essences.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+    emotion:selected,strength:s,date:$("dateInput").value||todayStr(),createdAt:new Date().toISOString()});
+  persistEssences(); renderEssences();
+  toast(e.name+"のエッセンスができたよ。"+s+"%の濃さだね");
+});
+
 /* ---------- 初期表示 ---------- */
-renderEmotionGrid(); renderPreview(); renderFlowers(); renderShelf(); renderCalendar();
+renderEmotionGrid(); renderPreview(); renderFlowers(); renderObjects(); renderEssences(); renderShelf(); renderCalendar(); applyBottleDesign();
 </script>
 </body>
 </html>

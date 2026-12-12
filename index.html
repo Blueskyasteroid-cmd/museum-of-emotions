@@ -50,7 +50,6 @@ h1{font-size:clamp(2.2rem,7vw,3.6rem);font-weight:600;letter-spacing:.18em;margi
 .ornament{display:flex;align-items:center;gap:14px;max-width:420px;margin:26px auto 0;color:var(--gold)}
 .ornament::before,.ornament::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim))}
 .ornament::after{background:linear-gradient(90deg,var(--gold-dim),transparent)}
-.bgmbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:22px;color:var(--muted);font-size:.85rem}
 button{font-family:inherit;cursor:pointer}
 .btn{background:linear-gradient(180deg,#2b1d11,#1c130c);color:var(--gold-bright);border:1px solid var(--gold-dim);
   padding:9px 20px;border-radius:999px;letter-spacing:.12em;font-size:.9rem;transition:.25s}
@@ -258,10 +257,6 @@ body[data-bottle="ornate"] .essence-card .mini-bottle .essence-liquid{width:72px
   <p class="tagline">「形のない感情に、形を与える。」</p>
   <p class="lead">嬉しかった日も、泣いてしまった日も、何も感じられなかった日も。<br>その日に抱いた感情を、美しい硝子瓶の中に標本として閉じ込めていきます。</p>
   <div class="ornament">✦</div>
-  <div class="bgmbar">
-    <button class="btn" id="bgmBtn" type="button">♪ オルゴールを鳴らす</button>
-    <label>音量 <input type="range" id="bgmVol" min="0" max="100" value="30" aria-label="BGMの音量"></label>
-  </div>
 </header>
 
 <section class="frame" aria-label="今日の感情を標本化する">
@@ -776,47 +771,6 @@ $("importFile").addEventListener("change",async ev=>{
     renderShelf(); renderCalendar();
     toast(added.length+"個の標本を棚に戻したよ");
   }catch(e){toast("読み込めなかったよ。書き出した記録ファイルを選んでね");}
-});
-
-/* ---------- オルゴールBGM（Web Audio生成） ---------- */
-let audioCtx=null,bgmGain=null,bgmTimer=null,bgmOn=false,noteIdx=0;
-const MELODY=[659.25,783.99,987.77,783.99,880,659.25,587.33,659.25,
-              523.25,659.25,783.99,659.25,587.33,493.88,587.33,0,
-              659.25,783.99,987.77,1046.5,987.77,783.99,880,783.99,
-              659.25,587.33,523.25,587.33,659.25,0,0,0];
-function playNote(freq,when){
-  if(!freq)return;
-  const t=audioCtx.currentTime+when;
-  [[freq,1],[freq*2,.32],[freq*3,.1]].forEach(([f,g])=>{
-    const o=audioCtx.createOscillator(), gn=audioCtx.createGain();
-    o.type="sine"; o.frequency.value=f;
-    gn.gain.setValueAtTime(0,t);
-    gn.gain.linearRampToValueAtTime(g,t+0.012);
-    gn.gain.exponentialRampToValueAtTime(0.0001,t+2.6);
-    o.connect(gn).connect(bgmGain); o.start(t); o.stop(t+2.7);
-  });
-}
-function bgmStep(){
-  if(!bgmOn)return;
-  playNote(MELODY[noteIdx%MELODY.length],0);
-  if(noteIdx%8===0)playNote(MELODY[noteIdx%MELODY.length]/2,0.02);
-  noteIdx++;
-  bgmTimer=setTimeout(bgmStep,620);
-}
-$("bgmBtn").addEventListener("click",()=>{
-  if(!audioCtx){
-    audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-    bgmGain=audioCtx.createGain();
-    bgmGain.gain.value=Number($("bgmVol").value)/100*0.16;
-    bgmGain.connect(audioCtx.destination);
-  }
-  if(audioCtx.state==="suspended")audioCtx.resume();
-  bgmOn=!bgmOn;
-  $("bgmBtn").textContent=bgmOn?"♪ オルゴールを止める":"♪ オルゴールを鳴らす";
-  if(bgmOn)bgmStep(); else clearTimeout(bgmTimer);
-});
-$("bgmVol").addEventListener("input",()=>{
-  if(bgmGain)bgmGain.gain.value=Number($("bgmVol").value)/100*0.16;
 });
 
 /* ---------- 感情の花ギャラリー ---------- */

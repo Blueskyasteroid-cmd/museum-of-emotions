@@ -168,6 +168,15 @@ footer a{color:var(--gold)}
 .flower-card .arch img{width:100%;display:block;aspect-ratio:2/3;object-fit:cover}
 .flower-card .f-name{letter-spacing:.2em;color:var(--gold-bright);margin-top:12px;font-size:1.02rem}
 .flower-card .f-emo{color:var(--muted);font-size:.82rem;letter-spacing:.14em}
+.owner-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+@media(max-width:720px){.owner-grid{grid-template-columns:1fr}}
+.owner-card{text-align:center}
+.owner-card img{max-height:380px;max-width:88%;filter:drop-shadow(0 18px 34px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(232,138,160,.28))}
+.owner-card h3{letter-spacing:.22em;color:var(--gold-bright);font-size:1.25rem;margin:14px 0 4px}
+.owner-card .role{color:var(--gold);letter-spacing:.18em;font-size:.84rem}
+.owner-card p{color:var(--muted);font-size:.93rem;max-width:400px;margin:10px auto 0;text-align:left}
+.jar .purified-badge{display:inline-block;margin-top:5px;border:1px solid rgba(236,210,154,.65);color:var(--gold-bright);
+  border-radius:999px;padding:0 10px;font-size:.7rem;letter-spacing:.18em;background:rgba(236,210,154,.1)}
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#241811;border:1px solid var(--gold);
   color:var(--gold-bright);padding:11px 26px;border-radius:999px;letter-spacing:.12em;opacity:0;pointer-events:none;transition:.35s;z-index:60;font-size:.92rem;box-shadow:0 14px 34px rgba(0,0,0,.6)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -229,10 +238,30 @@ footer a{color:var(--gold)}
 
 
 <section class="frame" aria-label="感情の花">
-  <h2>感情の花</h2>
-  <div class="en">Flowers of Emotion</div>
-  <p style="text-align:center;color:var(--muted);font-size:.92rem;margin-bottom:18px">標本室に登録された、硝子細工の花たち。花を選ぶと、その感情で標本を作れます。</p>
+  <h2>感情の宝石花</h2>
+  <div class="en">Jewel Flowers of Emotion</div>
+  <p style="text-align:center;color:var(--muted);font-size:.92rem;margin-bottom:18px">怪盗オランジェットが持ち主である、宝石細工の花たち。花を選ぶと、その感情で標本を作れます。</p>
   <div class="flowers" id="flowerGallery"></div>
+</section>
+
+
+<section class="frame" aria-label="怪盗オランジェットと魔法の小瓶">
+  <h2>持ち主と、魔法の小瓶</h2>
+  <div class="en">The Owner &amp; The Magic Bottle</div>
+  <div class="owner-grid">
+    <div class="owner-card">
+      <img src="assets/orangette.png" alt="怪盗オランジェット" loading="lazy">
+      <h3>怪盗オランジェット</h3>
+      <div class="role">感情の宝石花の持ち主</div>
+      <p>白い礼装にシルクハット、真紅の縦ロール。感情の宝石花6輪の持ち主である怪盗。人の心に咲いた感情の花を、誰にも気づかれず盗み出しては、この標本室の棚にそっと並べていく。</p>
+    </div>
+    <div class="owner-card">
+      <img src="assets/magic-bottle.png" alt="魔法の小瓶" loading="lazy">
+      <h3>魔法の小瓶</h3>
+      <div class="role">感情を浄化する小瓶</div>
+      <p>淡紅の硝子に銀の蔦と深紅の宝石を纏った小瓶。標本棚の瓶を開いて「魔法の小瓶で浄化する」を選ぶと、感情と日記はそのままに、標本の光だけが澄んでいく。消すのではなく、浄めるための魔法。</p>
+    </div>
+  </div>
 </section>
 
 <section class="frame" aria-label="私の標本棚">
@@ -302,6 +331,7 @@ footer a{color:var(--gold)}
     <div class="row">
       <button class="btn" id="mSaveImg" type="button">標本画像を保存</button>
       <button class="btn" id="mShare" type="button">共有する</button>
+      <button class="btn" id="mPurify" type="button">魔法の小瓶で浄化する</button>
       <button class="btn danger" id="mDelete" type="button">この標本を手放す</button>
       <button class="btn" id="mClose" type="button">棚に戻す</button>
     </div>
@@ -413,11 +443,11 @@ function renderShelf(){
   $("shelf").innerHTML=list.map(r=>{
     const e=emoById(r.emotion);
     const fs=Math.round(30+(r.strength/100)*26);
-    return `<button type="button" class="jar" data-id="${r.id}" style="--jar-glow:${e.color}55">
+    return `<button type="button" class="jar" data-id="${r.id}" style="--jar-glow:${r.purified?"#ecd29a88":e.color+"55"}">
       <span class="mini"><span class="ic" style="font-size:${fs}px;filter:drop-shadow(0 0 ${4+r.strength*0.14}px ${e.color})">${e.flower?`<img src="${e.flower}" alt="${e.flowerName}" style="height:${Math.round(54+r.strength*0.42)}px">`:e.icon}</span></span>
       <span class="j-spec">${e.specimen}</span><br>
       <span class="j-emo">${e.name} ・ ${r.strength}%</span><br>
-      <span class="j-date">${r.date.replaceAll("-",".")}</span>
+      <span class="j-date">${r.date.replaceAll("-",".")}</span>${r.purified?`<br><span class="purified-badge">✦ 浄化済み</span>`:""}
     </button>`;
   }).join("");
   if(records.length&&!list.length)$("shelf").innerHTML=`<div class="empty" style="grid-column:1/-1">この感情の標本は、まだ棚にありません。</div>`;
@@ -430,6 +460,7 @@ function renderShelf(){
   $("stats").innerHTML=records.length?
     `<span class="stat">標本 <b>${records.length}個</b></span>
      <span class="stat">今月 <b>${thisMonth}個</b></span>
+     <span class="stat">浄化済み <b>${records.filter(r=>r.purified).length}個</b></span>
      ${top?`<span class="stat">いちばん多い標本 <b>${emoById(top[0]).icon} ${emoById(top[0]).specimen}（${top[1]}個）</b></span>`:""}`:"";
 }
 
@@ -474,9 +505,10 @@ function openModal(id){
   if(e.flower){icon.innerHTML=`<img src="${e.flower}" alt="${e.flowerName}" style="height:${Math.round(96+r.strength*0.92)}px">`;}
   else{icon.textContent=e.icon;icon.style.fontSize=Math.round(76*(0.55+(r.strength/100)*0.95))+"px";}
   icon.style.filter=`drop-shadow(0 0 ${6+r.strength*0.35}px ${e.color})`;
-  const g=$("mGlow"); g.style.setProperty("--glow",e.color); g.style.opacity=(0.14+(r.strength/100)*0.62).toFixed(2);
+  const g=$("mGlow"); g.style.setProperty("--glow",r.purified?"#ecd29a":e.color); g.style.opacity=(0.14+(r.strength/100)*0.62).toFixed(2);
+  $("mPurify").textContent=r.purified?"浄化を取り消す":"魔法の小瓶で浄化する";
   $("mSpec").textContent=e.flower?e.specimen+" ・ "+e.flowerName:e.specimen;
-  $("mEmo").textContent=e.name+" ・ 強さ "+r.strength+"%";
+  $("mEmo").textContent=e.name+" ・ 強さ "+r.strength+"%"+(r.purified?" ・ ✦浄化済み":"");
   $("mReason").textContent=r.reason||"（理由は書かれていない。言葉にならなかった日も、立派な標本。）";
   $("modalBg").classList.add("open");
 }
@@ -484,6 +516,13 @@ function closeModal(){$("modalBg").classList.remove("open");currentId=null;}
 $("mClose").addEventListener("click",closeModal);
 $("modalBg").addEventListener("click",ev=>{if(ev.target===$("modalBg"))closeModal();});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape")closeModal();});
+$("mPurify").addEventListener("click",()=>{
+  const r=records.find(x=>x.id===currentId); if(!r)return;
+  r.purified=!r.purified;
+  r.purifiedAt=r.purified?new Date().toISOString():null;
+  persist(); renderShelf(); renderCalendar(); openModal(r.id);
+  toast(r.purified?"魔法の小瓶で浄化したよ。光が澄んだね":"浄化を取り消したよ");
+});
 $("mDelete").addEventListener("click",()=>{
   const r=records.find(x=>x.id===currentId); if(!r)return;
   if(!confirm(emoById(r.emotion).specimen+"（"+fmtDate(r.date)+"）を手放しますか？　この操作は戻せません。"))return;
@@ -500,7 +539,7 @@ async function drawSpecimenImage(r,includeReason){
   bg.addColorStop(0,"#1d130b"); bg.addColorStop(.55,"#120d09"); bg.addColorStop(1,"#0a0705");
   x.fillStyle=bg; x.fillRect(0,0,1080,1350);
   const rg=x.createRadialGradient(540,560,40,540,560,460);
-  rg.addColorStop(0,e.color+"66"); rg.addColorStop(1,"transparent");
+  rg.addColorStop(0,(r.purified?"#ecd29a":e.color)+"66"); rg.addColorStop(1,"transparent");
   x.fillStyle=rg; x.fillRect(0,0,1080,1350);
   x.strokeStyle="#c9a45c"; x.lineWidth=3; x.strokeRect(44,44,992,1262);
   x.strokeStyle="rgba(201,164,92,.45)"; x.lineWidth=1.5; x.strokeRect(62,62,956,1226);
@@ -532,7 +571,7 @@ async function drawSpecimenImage(r,includeReason){
   x.fillStyle="#ecd29a"; x.font="600 72px 'Shippori Mincho',serif";
   x.fillText(e.specimen,bx,by+bh+118);
   x.fillStyle="#b8a888"; x.font="42px 'Shippori Mincho',serif";
-  x.fillText(e.name+" ・ 強さ "+r.strength+"%",bx,by+bh+188);
+  x.fillText(e.name+" ・ 強さ "+r.strength+"%"+(r.purified?" ・ ✦浄化済み":""),bx,by+bh+188);
   x.fillStyle="#c9a45c"; x.font="38px 'Cormorant Garamond',serif";
   x.fillText(r.date.replaceAll("-","."),bx,by+bh+252);
   if(includeReason&&r.reason){
@@ -593,6 +632,7 @@ $("importFile").addEventListener("change",async ev=>{
       id:String(r.id||Date.now().toString(36)+Math.random().toString(36).slice(2,7)),
       emotion:r.emotion,strength:Math.max(0,Math.min(100,Number(r.strength)||0)),
       reason:String(r.reason||""),date:r.date,createdAt:r.createdAt||new Date().toISOString(),
+      purified:!!r.purified,purifiedAt:r.purifiedAt||null,
     }));
     records=added.concat(records); persist(); renderShelf(); renderCalendar();
     toast(added.length+"個の標本を棚に戻したよ");

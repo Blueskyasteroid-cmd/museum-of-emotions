@@ -21,13 +21,14 @@ h1{font-size:clamp(1.9rem,6vw,3rem);letter-spacing:.16em;margin:.2em 0 .1em;
   -webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 3px 10px rgba(0,0,0,.65))}
 .role{color:#b8a888;letter-spacing:.2em;font-size:.9rem}
-.char-wrap{position:relative;margin-top:8px;cursor:pointer}
-.char{height:min(58vh,520px);max-width:92vw;object-fit:contain;
-  filter:drop-shadow(0 24px 44px rgba(0,0,0,.7)) drop-shadow(0 0 34px rgba(214,58,46,.25));
-  animation:charIn .7s cubic-bezier(.2,1.2,.4,1),charBob 4.6s ease-in-out .7s infinite}
-@keyframes charIn{from{transform:translateX(60px) translateY(30px);opacity:0}to{transform:none;opacity:1}}
-@keyframes charBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
-.box{position:relative;width:min(860px,96vw);margin:-8px auto 0;text-align:left;cursor:pointer;
+.talk{display:flex;gap:20px;align-items:flex-end;justify-content:center;margin-top:34px}
+.portrait-wrap{flex:0 0 auto;cursor:pointer;animation:charIn .7s cubic-bezier(.2,1.2,.4,1)}
+.portrait{width:min(300px,44vw);aspect-ratio:1/1;object-fit:cover;object-position:center 22%;display:block;
+  border:1px solid rgba(201,164,92,.8);border-radius:6px;
+  box-shadow:0 24px 60px rgba(0,0,0,.7),inset 0 0 0 4px rgba(13,10,8,.55),0 0 34px rgba(214,58,46,.22)}
+@keyframes charIn{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:640px){.talk{gap:12px}.portrait{width:min(150px,40vw)}}
+.box{position:relative;flex:1 1 auto;max-width:640px;margin:0;text-align:left;cursor:pointer;
   background:linear-gradient(180deg,rgba(36,24,17,.95),rgba(18,12,8,.97));border:1px solid rgba(201,164,92,.65);border-radius:10px;
   padding:28px 28px 18px;box-shadow:0 24px 60px rgba(0,0,0,.65),inset 0 0 0 4px rgba(13,10,8,.55),inset 0 0 0 5px rgba(201,164,92,.22)}
 .name{position:absolute;top:-16px;left:22px;background:linear-gradient(180deg,#4a3319,#2e1f0e);color:#ecd29a;
@@ -63,13 +64,15 @@ button{font-family:inherit;cursor:pointer}
   <div class="role">感情の宝石花の持ち主</div>
   <img class="candle left" src="assets/candle.png" alt="">
   <img class="candle right" src="assets/candle.png" alt="">
-  <div class="char-wrap" id="charWrap" title="クリックで次のセリフへ">
-    <img class="char" src="assets/orangette.png?v=2" alt="怪盗オランジェット">
-  </div>
-  <div class="box" id="box" role="button" aria-label="次のセリフへ">
-    <div class="name">怪盗オランジェット</div>
-    <div class="line" id="line" aria-live="polite"></div>
-    <div class="next">▼ クリックで次へ</div>
+  <div class="talk">
+    <div class="portrait-wrap" id="charWrap" title="クリックで次のセリフへ">
+      <img class="portrait" src="assets/orangette-portrait.jpg" alt="怪盗オランジェット">
+    </div>
+    <div class="box" id="box" role="button" aria-label="次のセリフへ">
+      <div class="name">怪盗オランジェット</div>
+      <div class="line" id="line" aria-live="polite"></div>
+      <div class="next">▼ クリックで次へ</div>
+    </div>
   </div>
   <div class="btns" id="btns">
     <button type="button" class="btn" data-talk="greet">挨拶</button>
